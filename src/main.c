@@ -273,7 +273,7 @@ int main(int argc, char **argv) {
             if(recvd == -1)
                 break;
 
-            buffer[recvd] = 0;
+            buffer[recvd - 1] = 0;
             char *token = strtok(buffer, "|");
 
             char author[64] = {0};
