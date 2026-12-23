@@ -309,7 +309,10 @@ int main(int argc, char **argv) {
                 if(token != NULL && token[0] != '\n' && token[0] != '\r')
                     v7_decode(platform, token, sizeof(platform));
             }
-            printf("%s\r%s%s%s(%s)%s <%s%s%s> %s\n", esc_clrline, esc_reset, time, platform[0] ? esc_italic : "", platform, platform[0] ? esc_reset : "", esc_bold, author, esc_unbold, content);
+            if(platform[0])
+                printf("%s\r%s%s%s(%s)%s <%s%s%s> %s\n", esc_clrline, esc_reset, time, platform[0] ? esc_italic : "", platform, platform[0] ? esc_reset : "", esc_bold, author, esc_unbold, content);
+            else
+                printf("%s\r%s%s<%s%s%s> %s\n", esc_clrline, esc_reset, time, esc_bold, author, esc_unbold, content);
         }
 
         if(recvd == 0) {
