@@ -260,6 +260,7 @@ int main(int argc, char **argv) {
     }
 
     char currentroomname[512] = {0};
+    socket_send(s, "platform|Unix|\n", 15);
     joinRoom(s, "general", currentroomname, sizeof(currentroomname));
 
     misc_nonblock_enable();
@@ -272,12 +273,13 @@ int main(int argc, char **argv) {
             if(recvd == -1)
                 break;
 
-            buffer[recvd] = 0;
+            buffer[recvd - 1] = 0;
             char *token = strtok(buffer, "|");
 
             char author[64] = {0};
             char content[1024] = {0};
             char time[64] = {0};
+            char platform[64] = {0};
 
             if(token == NULL) continue;
             
@@ -303,8 +305,14 @@ int main(int argc, char **argv) {
                 if(ts != NULL) {
                     snprintf(time, 63, "%s[%02d:%02d]%s ", esc_dim, ts->tm_hour, ts->tm_min, esc_unbold);
                 }
+                token = strtok(NULL, "|");
+                if(token != NULL && token[0] != '\n' && token[0] != '\r')
+                    v7_decode(platform, token, sizeof(platform));
             }
-            printf("%s\r%s%s<%s%s%s> %s\n", esc_clrline, esc_reset, time, esc_bold, author, esc_unbold, content);
+            if(platform[0])
+                printf("%s\r%s%s%s(%s)%s <%s%s%s> %s\n", esc_clrline, esc_reset, time, platform[0] ? esc_italic : "", platform, platform[0] ? esc_reset : "", esc_bold, author, esc_unbold, content);
+            else
+                printf("%s\r%s%s<%s%s%s> %s\n", esc_clrline, esc_reset, time, esc_bold, author, esc_unbold, content);
         }
 
         if(recvd == 0) {
